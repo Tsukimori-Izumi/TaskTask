@@ -321,6 +321,22 @@ body {
   align-items: center;
 }
 .card-status { font-weight: 700; color: var(--primary-mid); }
+.card-memo {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--bg-body);
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-left: 3px solid var(--border-strong);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
 
 /* ══════════════════════════════════════
    GANTT / TIMELINE (fixed left labels)

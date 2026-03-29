@@ -496,10 +496,21 @@ function renderKanban(tasks) {
     col.addEventListener('drop', e => {
       e.preventDefault();
       col.classList.remove('drag-over');
-      const task = allTasks.find(t => t.id == e.dataTransfer.getData('taskId'));
-      if (task && task.status !== st) {
+      const taskId = e.dataTransfer.getData('taskId');
+      const taskIndex = allTasks.findIndex(t => t.id == taskId);
+      
+      if (taskIndex !== -1) {
+        const task = allTasks[taskIndex];
+        const prevStatus = task.status;
         task.status = st;
-        showToast(`${task.task} → ${STATUS_LABEL[st]}`);
+        
+        // Remove from current position and append to end
+        allTasks.splice(taskIndex, 1);
+        allTasks.push(task);
+        
+        if (prevStatus !== st) {
+          showToast(`${task.task} → ${STATUS_LABEL[st]}`);
+        }
         renderApp();
       }
     });
@@ -511,6 +522,7 @@ function renderKanban(tasks) {
       card.innerHTML   = `
         <div class="card-project">${t.project}</div>
         <div class="card-title ${isDone ? 'status-done-text' : ''}">${t.task}</div>
+        ${t.memo && t.memo.trim() ? `<div class="card-memo">${t.memo.replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>` : ''}
         <div class="card-meta">
           <span>#0${t.id}</span>
           <span class="card-status">${STATUS_LABEL[t.status]}</span>
