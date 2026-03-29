@@ -15,16 +15,20 @@
           <h1 style="margin:0; padding:0; font-size:1.8rem; letter-spacing:-1px;">
             <span style="color: var(--primary);">TA</span><span style="color: var(--accent);">SK</span>
           </h1>
-          <div id="json-hash" style="font-size:0.65rem; color:var(--text-muted); font-family:monospace; margin-top:4px;">------</div>
+          <div id="json-hash" style="font-size:0.65rem; color:var(--text-muted); font-family:monospace; margin-top:4px;">SHA-1: ------</div>
         </div>
         <div class="header-actions">
           <button class="action-btn" onclick="resetAllTasks()" style="background: var(--primary); color: white; border-color: var(--primary);">🗑 最初から</button>
           <button class="action-btn" onclick="addNewTask()" style="background: var(--primary); color: white; border-color: var(--primary);">📝 新規タスク</button>
           <input type="file" id="import-file" style="display:none" onchange="importJSON(event)">
           <button class="action-btn" onclick="document.getElementById('import-file').click()">📥 読込</button>
-          <button class="action-btn" onclick="exportJSON()">📤 書出</button>
+          <button class="action-btn" onclick="exportJSON()">📤 JSON書出</button>
+          <button class="action-btn" onclick="exportMarkdown()">📄 MD書出</button>
+          <button class="action-btn" onclick="exportPDF()" style="font-weight: 900;">🖨️ PDF作製</button>
           <button id="undo-btn" class="action-btn" onclick="undo()" disabled title="Ctrl+Z">↩ 戻る</button>
           <button id="redo-btn" class="action-btn" onclick="redo()" disabled title="Ctrl+Y / Ctrl+Shift+Z">↪ 進む</button>
+          <button class="action-btn" onclick="changeZoom(5)" title="文字を大きく">＋ 大</button>
+          <button class="action-btn" onclick="changeZoom(-5)" title="文字を小さく">－ 小</button>
         </div>
       </div>
       <div class="header-right">

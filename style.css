@@ -33,6 +33,7 @@
   --radius-sm:  6px;
   --radius-md:  10px;
   --radius-lg:  14px;
+  --success-light: #ecfdf5;
 }
 
 /* ── Reset & Base ── */
@@ -40,7 +41,7 @@
 
 body {
   font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 16px;          /* Base: 16px for presbyopia */
+  font-size: 1rem;          /* Use rem for zoom scaling */
   line-height: 1.65;
   color: var(--text-primary);
   background: var(--bg-page);
@@ -418,7 +419,7 @@ body {
   height: 64px;
   position: relative;
   border-bottom: 1px solid var(--border);
-  background: var(--bg-body);
+  background: transparent; /* Let background grid show through */
   transition: background 0.15s;
 }
 .gantt-row-bars:hover   { background: #fafbff; }
@@ -470,6 +471,51 @@ body {
 .handle-left  { left: -6px; }
 .handle-right { right: -6px; }
 
+/* Timeline Memo (Always visible on the right) */
+.timeline-memo {
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  background: #fff;
+  color: var(--text-primary);
+  border: 1.5px solid var(--accent);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  white-space: pre-wrap;
+  max-width: 250px;
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  text-align: left;
+}
+.memo-content {
+  overflow-y: auto;
+  height: 100%;
+  width: 100%;
+  word-break: break-all;
+}
+.timeline-memo::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: var(--accent);
+}
+.timeline-memo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  margin-right: -2px; /* Pull inward to overlay the orange arrow */
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: #fff;
+}
+
 /* Today line */
 .today-line {
   position: absolute;
@@ -481,7 +527,9 @@ body {
   pointer-events: none;
 }
 .today-label {
-  position: absolute;
+  position: sticky;
+  display: block;
+  width: max-content;
   top: 4px;
   left: 5px;
   background: var(--accent);
@@ -545,6 +593,14 @@ body {
   font-size: 0.78rem;
   white-space: nowrap;
 }
+.status-badge.status-done-badge {
+  background: var(--success-light);
+  color: var(--done-color);
+}
+.status-done-text { color: var(--done-color) !important; }
+.status-done-bg   { background: var(--done-color) !important; color: white !important; }
+.status-done-box  { border-color: var(--done-color) !important; color: var(--done-color) !important; }
+
 
 /* ══════════════════════════════════════
    PERT CHART
@@ -689,4 +745,38 @@ body {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════
+   PRINT / PDF EXPORT
+   ══════════════════════════════════════ */
+@media print {
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: white;
+  }
+  .app-header .header-actions,
+  .sidebar-left,
+  .tab-nav,
+  .timeline-toolbar,
+  #side-panel {
+    display: none !important;
+  }
+  .app-header {
+    border: none;
+    position: static;
+  }
+  .layout-wrapper, .main-content, .content-body, .tab-pane.active {
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  /* Remove shadow from cards */
+  .card, .stat-box {
+    box-shadow: none !important;
+    border: 1px solid #ddd;
+  }
+  .gantt-bars-scroll { overflow: visible !important; }
 }
