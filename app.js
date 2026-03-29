@@ -71,8 +71,15 @@ function updateActionButtons() {
    ============================== */
 async function fetchData() {
   try {
-    const res = await fetch('./TaskDatabase.json?' + Date.now()); // bypass cache
-    allTasks = await res.json();
+    const savedData = localStorage.getItem('TaskTask_Data');
+    if (savedData) {
+      allTasks = JSON.parse(savedData);
+      showToast('前回のデータを復元しました');
+    } else {
+      const res = await fetch('./TaskDatabase.json?' + Date.now()); // bypass cache
+      allTasks = await res.json();
+    }
+    
     // Data migration
     allTasks.forEach(t => {
       if (!Array.isArray(t.predecessor)) {
@@ -131,6 +138,7 @@ async function updateHashDisplay() {
 
 function renderApp(shouldPush = true) {
   if (shouldPush) pushState();
+  localStorage.setItem('TaskTask_Data', JSON.stringify(allTasks));
   updateHashDisplay();
   const tasks = allTasks.filter(t =>
     filterProjects.includes(t.project) && filterStatuses.includes(t.status)
