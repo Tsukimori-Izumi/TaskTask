@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "project": "プロジェクトA",
+    "task": "企画の立案",
+    "status": "Done",
+    "predecessor": null,
+    "planned_start": "2026-02-01",
+    "planned_end":   "2026-02-10",
+    "actual_start":  "2026-02-01",
+    "actual_end":    "2026-02-09",
+    "memo": "キックオフミーティングで合意済み。"
+  },
+  {
+    "id": 2,
+    "project": "プロジェクトA",
+    "task": "要件定義",
+    "status": "In Progress",
+    "predecessor": 1,
+    "planned_start": "2026-02-10",
+    "planned_end":   "2026-03-20",
+    "actual_start":  "2026-02-10",
+    "actual_end":    null,
+    "memo": "顧客からの追加要望を確認中。進行中。"
+  },
+  {
+    "id": 3,
+    "project": "プロジェクトB",
+    "task": "デザイン作成",
+    "status": "Ready",
+    "predecessor": 2,
+    "planned_start": "2026-03-25",
+    "planned_end":   "2026-04-20",
+    "actual_start":  null,
+    "actual_end":    null,
+    "memo": "UI/UXデザインを優先。ワイヤーフレーム完成待ち。"
+  },
+  {
+    "id": 4,
+    "project": "プロジェクトB",
+    "task": "開発実装",
+    "status": "Not Started",
+    "predecessor": 3,
+    "planned_start": "2026-04-21",
+    "planned_end":   "2026-05-30",
+    "actual_start":  null,
+    "actual_end":    null,
+    "memo": ""
+  },
+  {
+    "id": 5,
+    "project": "プロジェクトA",
+    "task": "テスト実行",
+    "status": "Not Started",
+    "predecessor": 4,
+    "planned_start": "2026-06-01",
+    "planned_end":   "2026-06-20",
+    "actual_start":  null,
+    "actual_end":    null,
+    "memo": ""
+  },
+  {
+    "id": 6,
+    "project": "プロジェクトA",
+    "task": "リリース",
+    "status": "Pending",
+    "predecessor": 5,
+    "planned_start": "2026-06-25",
+    "planned_end":   "2026-06-30",
+    "actual_start":  null,
+    "actual_end":    null,
+    "memo": "祝日調整が必要。ステークホルダー承認待ち。"
+  }
+]

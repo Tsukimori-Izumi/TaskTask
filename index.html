@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-content">
+      <div class="brand" style="display:flex; align-items:center; gap:1.5rem;">
+        <div style="display: flex; flex-direction: column; line-height: 1;">
+          <h1 style="margin:0; padding:0; font-size:1.8rem; letter-spacing:-1px;">
+            <span style="color: var(--primary);">TA</span><span style="color: var(--accent);">SK</span>
+          </h1>
+          <div id="json-hash" style="font-size:0.65rem; color:var(--text-muted); font-family:monospace; margin-top:4px;">------</div>
+        </div>
+        <div class="header-actions">
+          <button class="action-btn" onclick="resetAllTasks()" style="background: var(--primary); color: white; border-color: var(--primary);">🗑 最初から</button>
+          <button class="action-btn" onclick="addNewTask()" style="background: var(--primary); color: white; border-color: var(--primary);">📝 新規タスク</button>
+          <input type="file" id="import-file" style="display:none" onchange="importJSON(event)">
+          <button class="action-btn" onclick="document.getElementById('import-file').click()">📥 読込</button>
+          <button class="action-btn" onclick="exportJSON()">📤 書出</button>
+          <button id="undo-btn" class="action-btn" onclick="undo()" disabled title="Ctrl+Z">↩ 戻る</button>
+          <button id="redo-btn" class="action-btn" onclick="redo()" disabled title="Ctrl+Y / Ctrl+Shift+Z">↪ 進む</button>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="stats-summary" class="stats-row"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout-wrapper" id="layout-wrapper">
+    <aside class="sidebar-left">
+      <div class="filter-group"><h3>プロジェクト</h3><div id="project-filters"></div></div>
+      <div class="filter-group"><h3>ステータス</h3><div id="status-filters"></div></div>
+    </aside>
+
+    <main class="main-content">
+      <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('kanban')">Kanban</button>
+        <button class="tab-btn" onclick="switchTab('timeline')">タイムライン</button>
+        <button class="tab-btn" onclick="switchTab('schedule')">工程表</button>
+        <button class="tab-btn" onclick="switchTab('pert')">PERT図</button>
+      </nav>
+
+      <!-- Timeline toolbar (separate from tab nav) -->
+      <div id="timeline-toolbar" class="timeline-toolbar" style="display:none">
+        <span class="toolbar-label">表示単位：</span>
+        <button class="view-btn" onclick="setTimelineView('day')">日表示</button>
+        <button class="view-btn active" onclick="setTimelineView('week')">週表示</button>
+        <button class="view-btn" onclick="setTimelineView('month')">月表示</button>
+        <button class="view-btn" onclick="setTimelineView('quarter')">四半期</button>
+        <button class="view-btn" onclick="setTimelineView('year')">年表示</button>
+      </div>
+
+      <div class="content-body">
+
+        <!-- Kanban -->
+        <div id="kanban" class="tab-pane active">
+          <div class="kanban-grid" id="kanban-board"></div>
+        </div>
+
+        <!-- Timeline (Gantt-style) -->
+        <div id="timeline" class="tab-pane">
+          <div id="gantt-wrapper" class="gantt-wrapper"></div>
+        </div>
+
+        <!-- 工程表 -->
+        <div id="schedule" class="tab-pane">
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>プロジェクト</th>
+                  <th>タスク名</th>
+                  <th>先行ID</th>
+                  <th>予定開始日</th>
+                  <th>予定終了日</th>
+                  <th>実績開始日</th>
+                  <th>実績終了日</th>
+                  <th>ステータス</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PERT図 -->
+        <div id="pert" class="tab-pane">
+          <div id="pert-canvas" class="pert-canvas"></div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Slide-out Side Panel -->
+    <div id="side-panel" class="side-panel">
+      <div class="side-panel-header">
+        <h2 id="panel-taskId">Task Details</h2>
+        <button class="close-btn" onclick="closePanel()">&times;</button>
+      </div>
+      <div class="panel-editor">
+        <div class="detail-item"><label>タスク名</label><input type="text" id="edit-task" oninput="autoSave()"></div>
+        <div class="detail-item">
+          <label>先行ID <span style="font-size:0.7rem; font-weight:normal; color:var(--text-muted)">(Ctrl+クリックで複数。ドロップでも追加可)</span></label>
+          <select id="edit-predecessor" multiple size="4" onchange="autoSave()"></select>
+        </div>
+        <div class="detail-item"><label>ステータス</label><select id="edit-status" onchange="autoSave()"></select></div>
+        <div class="detail-item"><label>予定開始日</label><input type="date" id="edit-pstart" onchange="autoSave()"></div>
+        <div class="detail-item"><label>予定終了日</label><input type="date" id="edit-pend" onchange="autoSave()"></div>
+        <div class="detail-item"><label>実績開始日</label><input type="date" id="edit-astart" onchange="autoSave()"></div>
+        <div class="detail-item"><label>実績終了日</label><input type="date" id="edit-aend" onchange="autoSave()"></div>
+        <div class="detail-item"><label>メモ</label><textarea id="edit-memo" rows="5" oninput="autoSave()"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
