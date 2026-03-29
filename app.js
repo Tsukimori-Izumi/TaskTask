@@ -116,7 +116,10 @@ async function exportJSON() {
 
 async function exportMarkdown() {
   const dateStr = new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-  let md = `# タスク管理レポート\n> 出力日時: ${dateStr}\n\n`;
+  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(JSON.stringify(allTasks)));
+  const fullSha = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  
+  let md = `# タスク管理レポート\n> 出力日時: ${dateStr}\n> タスクデータSHA-1: \`${fullSha.slice(0, 8)}\`\n\n`;
 
   md += `## 📊 プロジェクトサマリー\n`;
   md += `- **総タスク数**: ${allTasks.length}\n`;
@@ -220,8 +223,11 @@ async function exportMarkdown() {
   }
 }
 
-function exportPDF() {
+async function exportPDF() {
   const dateStr = new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(JSON.stringify(allTasks)));
+  const fullSha = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
   let html = `<!DOCTYPE html><html><head>
     <meta charset="utf-8">
     <title>タスク管理レポート - ${dateStr}</title>
@@ -249,7 +255,10 @@ function exportPDF() {
     </style>
   </head><body>
     <h1>タスク管理レポート</h1>
-    <p><strong>出力日時:</strong> ${dateStr}</p>
+    <p style="color: #475569;">
+      <strong>出力日時:</strong> ${dateStr} <br>
+      <strong>SHA-1:</strong> <code>${fullSha.slice(0, 8)}</code>
+    </p>
     
     <h2>📊 プロジェクトサマリー</h2>
     <div class="summary-box">
